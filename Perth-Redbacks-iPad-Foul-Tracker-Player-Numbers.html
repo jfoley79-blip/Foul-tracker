@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perth Redbacks iPad Foul Tracker – Player Numbers</title>
+<style>
+:root{
+ --green:#2ecc71; --orange:#f39c12; --red:#c8102e;
+ --black:#000; --dark:#111; --white:#fff; --grey:#555;
+}
+body{margin:0;padding:10px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--black);color:var(--white)}
+header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+header img{height:50px}
+h1{margin:0;color:var(--red)}
+.controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.quarters button{margin-right:6px;padding:6px 10px;border:none;border-radius:6px;font-size:1em}
+.activeQ{background:var(--red);color:var(--white)}
+.reset{background:var(--grey);color:var(--white)}
+.teams{display:flex;gap:12px}
+.team{flex:1;background:var(--dark);border:3px solid var(--red);border-radius:14px;padding:8px}
+.team-name{width:100%;font-size:1.3em;text-align:center;font-weight:bold;background:none;border:none;color:var(--red)}
+.team-total{text-align:center;margin:4px 0;font-size:1.1em}
+.player{display:grid;grid-template-columns:60px auto auto auto auto auto;gap:6px;align-items:center;margin-bottom:4px}
+.player input{padding:4px;font-size:.9em;border-radius:6px;border:none;text-align:center}
+.counter{width:34px;text-align:center;font-size:1.1em;font-weight:bold}
+button{width:38px;height:38px;border-radius:50%;border:none;font-size:1.2em;font-weight:bold}
+.plus{background:var(--red);color:var(--white)}
+.minus{background:var(--grey);color:var(--white)}
+.status{font-size:.7em;text-align:center}
+.bench{opacity:.4}
+</style>
+</head>
+<body>
+<header>
+<img src="redbacks-logo.png" alt="Redbacks Logo">
+<h1>Perth Redbacks – Foul Tracker</h1>
+</header>
+<div class="controls">
+  <div class="quarters">
+    <button class="activeQ" onclick="setQuarter(1)">Q1</button>
+    <button onclick="setQuarter(2)">Q2</button>
+    <button onclick="setQuarter(3)">Q3</button>
+    <button onclick="setQuarter(4)">Q4</button>
+  </div>
+  <button class="reset" onclick="resetQuarter()">Reset Quarter Fouls</button>
+</div>
+<div class="teams">
+<div class="team">
+<input class="team-name" value="Redbacks">
+<div class="team-total">Team Fouls: <span id="totalA">0</span></div>
+<div id="playersA"></div>
+</div>
+<div class="team">
+<input class="team-name" value="Opposition">
+<div class="team-total">Team Fouls: <span id="totalB">0</span></div>
+<div id="playersB"></div>
+</div>
+</div>
+<script>
+let currentQuarter = 1;
+function setQuarter(q){currentQuarter=q;document.querySelectorAll('.quarters button').forEach((b,i)=>b.classList.toggle('activeQ',i+1===q))}
+function resetQuarter(){document.querySelectorAll('.quarter').forEach(q=>q.textContent='0')}
+function setupTeam(containerId,totalId){
+ const c=document.getElementById(containerId);
+ const total=document.getElementById(totalId);
+ function updateTeam(){let t=0;c.querySelectorAll('.total').forEach(e=>t+=+e.textContent);total.textContent=t}
+ function colour(el,v){el.style.color=v<=1?'var(--green)':v<=3?'var(--orange)':'var(--red)'}
+ for(let i=1;i<=12;i++){
+  const r=document.createElement('div');r.className='player';
+  const num=document.createElement('input');num.type='number';num.placeholder='#';num.value=i;
+  const toggle=document.createElement('div');toggle.textContent='ON';toggle.className='status';toggle.onclick=()=>{toggle.textContent=toggle.textContent==='ON'?'BENCH':'ON';r.classList.toggle('bench')};
+  const m=document.createElement('button');m.textContent='−';m.className='minus';
+  const q=document.createElement('div');q.textContent='0';q.className='counter quarter';
+  const t=document.createElement('div');t.textContent='0';t.className='counter total';colour(t,0);
+  const p=document.createElement('button');p.textContent='+';p.className='plus';
+  m.onclick=()=>{let v=+q.textContent;if(v>0)q.textContent=v-1};
+  p.onclick=()=>{let v=+t.textContent;if(v<5){t.textContent=v+1;q.textContent=+q.textContent+1;colour(t,v+1);updateTeam()}};
+  r.append(num,toggle,m,q,t,p);c.appendChild(r);
+ }
+}
+setupTeam('playersA','totalA');
+setupTeam('playersB','totalB');
+</script>
+</body>
+</html>
